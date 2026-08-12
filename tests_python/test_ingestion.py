@@ -7,6 +7,7 @@ from app.ingestion import (
     parse_srt,
     parse_text,
     parse_timestamp,
+    parse_vtt,
 )
 
 
@@ -28,6 +29,26 @@ def test_srt_parser_preserves_timestamps_and_source_provenance() -> None:
     assert [segment.timestamp for segment in source.segments] == ["00:08", "00:12"]
     assert source.segments[0].start_seconds == pytest.approx(8.42)
     assert source.segments[0].transcript == "Wait for the confirmation candle to close."
+
+
+def test_vtt_parser_accepts_webvtt_without_numeric_cue_ids() -> None:
+    source = parse_vtt(
+        "lesson-vtt",
+        "Browser captions",
+        """WEBVTT
+
+00:08.420 --> 00:12.000 align:start
+Wait for the confirmation candle.
+
+settings
+00:12.160 --> 00:16.000
+Fast EMA nine; slow EMA twenty-one.
+""",
+    )
+
+    assert [segment.timestamp for segment in source.segments] == ["00:08", "00:12"]
+    assert source.segments[1].transcript.startswith("Fast EMA")
+    assert source.source_type == "transcript"
 
 
 def test_text_parser_chunks_content_without_losing_source_name() -> None:

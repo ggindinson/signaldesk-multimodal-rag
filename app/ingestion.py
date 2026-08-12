@@ -136,6 +136,44 @@ def parse_srt(source_id: str, source_name: str, content: str) -> ParsedSource:
     )
 
 
+def parse_vtt(source_id: str, source_name: str, content: str) -> ParsedSource:
+    normalized = content.replace("\r\n", "\n").lstrip("\ufeff").strip()
+    if not normalized.startswith("WEBVTT"):
+        raise ValueError("VTT source must start with WEBVTT")
+    blocks = re.split(r"\n\s*\n", normalized[len("WEBVTT") :].strip())
+    segments: list[Segment] = []
+    for block in blocks:
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        timing_index = next((index for index, line in enumerate(lines) if "-->" in line), None)
+        if timing_index is None:
+            continue
+        start = lines[timing_index].split("-->", 1)[0].strip()
+        text = " ".join(lines[timing_index + 1 :]).strip()
+        if not text:
+            continue
+        start_seconds = parse_timestamp(start)
+        segments.append(
+            _build_segment(
+                source_id=source_id,
+                source_name=source_name,
+                source_type="transcript",
+                ordinal=len(segments),
+                start_seconds=start_seconds,
+                transcript=text,
+                capture_reason="WebVTT cue",
+            )
+        )
+    if not segments:
+        raise ValueError("VTT source contains no valid subtitle segments")
+    return ParsedSource(
+        source_id=source_id,
+        source_name=source_name,
+        source_type="transcript",
+        checksum=_checksum(normalized),
+        segments=tuple(segments),
+    )
+
+
 def parse_text(
     source_id: str,
     source_name: str,

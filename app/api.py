@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from app.bootstrap import PROJECT_ROOT, Runtime, build_runtime
 from app.domain import Answer
-from app.ingestion import parse_multimodal_json, parse_srt, parse_text
+from app.ingestion import parse_multimodal_json, parse_srt, parse_text, parse_vtt
 
 
 NonEmpty = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
@@ -99,8 +99,10 @@ def create_app(*, seed: bool = True) -> FastAPI:
         try:
             if payload.format in {"text", "markdown"}:
                 source = parse_text(payload.source_id, payload.source_name, payload.content)
-            elif payload.format in {"srt", "vtt"}:
+            elif payload.format == "srt":
                 source = parse_srt(payload.source_id, payload.source_name, payload.content)
+            elif payload.format == "vtt":
+                source = parse_vtt(payload.source_id, payload.source_name, payload.content)
             else:
                 source = parse_multimodal_json(
                     payload.source_id,
