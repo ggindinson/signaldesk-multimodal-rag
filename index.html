@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="SignalDesk is a small multimodal video RAG portfolio proof of concept with timestamped citations."
+    />
+    <title>SignalDesk — Multimodal Video RAG PoC</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#main" aria-label="SignalDesk home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 15.5 8.2 11l3.1 2.8L17.8 6 20 8.1 11.5 18l-3.2-2.9L6 17.6z"/></svg>
+        </span>
+        <span>SignalDesk</span>
+      </a>
+      <div class="topbar-meta">
+        <span class="status-dot"><i></i> Index ready</span>
+        <span class="poc-badge">Portfolio PoC</span>
+      </div>
+    </header>
+
+    <main id="main" class="shell">
+      <section class="intro" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">Multimodal retrieval, made inspectable</p>
+          <h1 id="page-title">Ask the lesson. Verify the frame.</h1>
+          <p class="intro-copy">
+            A focused demonstration of transcript, OCR, frame-description, and documentation retrieval—with every answer tied to its source and timestamp.
+          </p>
+        </div>
+        <div class="index-summary" aria-label="Knowledge base summary">
+          <div><strong>2</strong><span>sources</span></div>
+          <div><strong>5</strong><span>segments</span></div>
+          <div><strong>4</strong><span>modalities</span></div>
+        </div>
+      </section>
+
+      <section class="workspace" aria-label="Multimodal RAG workspace">
+        <aside class="sources-panel panel" aria-labelledby="sources-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="kicker">Library</p>
+              <h2 id="sources-heading">Shared knowledge base</h2>
+            </div>
+            <button class="icon-button" type="button" aria-label="Add source" title="PoC uses prepared sample sources">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+
+          <div class="source-card active">
+            <div class="source-icon video-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m10 8 6 4-6 4z"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg>
+            </div>
+            <div>
+              <strong>EMA Crossover</strong>
+              <span>Video · 24:18</span>
+            </div>
+            <span class="source-count">4</span>
+          </div>
+
+          <div class="source-card">
+            <div class="source-icon docs-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5M10 16h5"/></svg>
+            </div>
+            <div>
+              <strong>Pine Script docs</strong>
+              <span>Document · indexed</span>
+            </div>
+            <span class="source-count">1</span>
+          </div>
+
+          <div class="pipeline-card">
+            <div class="pipeline-title">
+              <span>Multimodal ingestion</span>
+              <span class="success-label">Complete</span>
+            </div>
+            <ol class="pipeline-list" id="pipeline-list"></ol>
+          </div>
+        </aside>
+
+        <section class="chat-panel panel" aria-labelledby="chat-heading">
+          <div class="panel-heading chat-heading">
+            <div>
+              <p class="kicker">Grounded assistant</p>
+              <h2 id="chat-heading">Ask the knowledge base</h2>
+            </div>
+            <span class="model-label">Evidence mode</span>
+          </div>
+
+          <div class="chat-stream" id="chat-stream" aria-live="polite">
+            <article class="message assistant-message">
+              <div class="assistant-avatar" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 3 14.5 9.5 21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg>
+              </div>
+              <div class="message-content">
+                <p>I’m grounded in the indexed lesson and Pine Script documentation. Ask about the strategy, visible settings, or a specific chart moment.</p>
+                <span class="message-note">Unsupported questions are rejected instead of guessed.</span>
+              </div>
+            </article>
+          </div>
+
+          <div class="suggestions" aria-label="Example questions">
+            <button type="button" data-question="How does the lesson avoid false crossover entries?">How are false entries filtered?</button>
+            <button type="button" data-question="What settings are visible for the moving average crossover?">Which EMA settings are shown?</button>
+            <button type="button" data-question="Where is the protective stop placed?">Where is the stop placed?</button>
+          </div>
+
+          <form class="composer" id="question-form">
+            <label class="sr-only" for="question-input">Ask the knowledge base</label>
+            <textarea id="question-input" rows="1" placeholder="Ask about the indexed lesson…" required></textarea>
+            <button id="send-button" type="submit" aria-label="Send question">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8zM7 12h14"/></svg>
+            </button>
+          </form>
+        </section>
+
+        <aside class="evidence-panel panel" aria-labelledby="evidence-heading">
+          <div class="panel-heading">
+            <div>
+              <p class="kicker">Retrieved context</p>
+              <h2 id="evidence-heading">Evidence inspector</h2>
+            </div>
+            <span class="confidence">0.94</span>
+          </div>
+
+          <div class="frame-preview" aria-label="Illustrated trading chart frame">
+            <svg viewBox="0 0 520 270" role="img" aria-label="EMA crossover chart with confirmation candle">
+              <defs>
+                <linearGradient id="chart-bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#111c32"/><stop offset="1" stop-color="#0b1324"/>
+                </linearGradient>
+              </defs>
+              <rect width="520" height="270" rx="18" fill="url(#chart-bg)"/>
+              <g stroke="#22304a" stroke-width="1">
+                <path d="M0 54h520M0 108h520M0 162h520M0 216h520"/>
+                <path d="M86 0v270M172 0v270M258 0v270M344 0v270M430 0v270"/>
+              </g>
+              <g stroke-width="2">
+                <path d="M34 200C92 193 124 167 170 172s81-47 125-31 68-61 117-53 47-25 76-32" fill="none" stroke="#5fa8ff"/>
+                <path d="M34 186c58 7 102-2 148-13s77-4 118-10 66-35 105-42 60-22 83-30" fill="none" stroke="#f3b662"/>
+              </g>
+              <g stroke-width="3">
+                <path d="M90 166v45M90 178v19" stroke="#ee6b78"/><rect x="83" y="178" width="14" height="19" fill="#ee6b78"/>
+                <path d="M142 146v43M142 157v20" stroke="#43c59e"/><rect x="135" y="157" width="14" height="20" fill="#43c59e"/>
+                <path d="M194 126v55M194 139v29" stroke="#43c59e"/><rect x="187" y="139" width="14" height="29" fill="#43c59e"/>
+                <path d="M246 116v48M246 128v25" stroke="#43c59e"/><rect x="239" y="128" width="14" height="25" fill="#43c59e"/>
+                <path d="M298 83v66M298 99v37" stroke="#43c59e"/><rect x="291" y="99" width="14" height="37" fill="#43c59e"/>
+                <path d="M350 67v57M350 80v31" stroke="#43c59e"/><rect x="343" y="80" width="14" height="31" fill="#43c59e"/>
+                <path d="M402 72v48M402 84v24" stroke="#ee6b78"/><rect x="395" y="84" width="14" height="24" fill="#ee6b78"/>
+              </g>
+              <g>
+                <path d="m291 62 7 14 7-14" fill="#43c59e"/>
+                <rect x="264" y="34" width="95" height="28" rx="8" fill="#173b38" stroke="#2d6b5f"/>
+                <text x="311" y="52" text-anchor="middle" fill="#8ce5cc" font-family="system-ui" font-size="12" font-weight="600">CONFIRMED</text>
+              </g>
+            </svg>
+            <span class="timecode" id="frame-timecode">08:42</span>
+          </div>
+
+          <div class="evidence-tabs" role="tablist" aria-label="Evidence modalities">
+            <button class="active" type="button" role="tab" data-tab="transcript" aria-selected="true">Transcript</button>
+            <button type="button" role="tab" data-tab="ocr" aria-selected="false">OCR</button>
+            <button type="button" role="tab" data-tab="visual" aria-selected="false">Vision</button>
+          </div>
+
+          <div class="evidence-content" id="evidence-content"></div>
+          <div class="segment-meta" id="segment-meta"></div>
+        </aside>
+      </section>
+
+      <footer class="demo-note">
+        <div>
+          <strong>What this demonstrates</strong>
+          <span>Evidence-bound retrieval, multimodal metadata, timestamp links, and inspectable citations.</span>
+        </div>
+        <div>
+          <strong>Production path</strong>
+          <span>Python workers · Qdrant · PostgreSQL · Claude/Gemini · object storage</span>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="./src/app.mjs"></script>
+  </body>
+</html>
