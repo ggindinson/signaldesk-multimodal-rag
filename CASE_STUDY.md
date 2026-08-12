@@ -1,38 +1,25 @@
-# Case Study: Inspectable Multimodal Retrieval
+# Case Study: Evidence Before Generation
 
-## Problem
+## The failure mode
 
-Long technical videos contain evidence in several places at once: spoken explanation, text rendered inside tools, changing charts, and official documentation. Transcript-only RAG loses the visual settings and chart state that give many answers their meaning.
+Technical training videos distribute meaning across speech and pixels. A transcript might say “use these settings” while the values exist only inside a chart panel. Plain transcript RAG retrieves the sentence but loses the answer.
 
-## Demonstrated approach
+## The engineering decision
 
-SignalDesk represents each indexed segment as one timestamp-linked unit containing:
+SignalDesk treats one timestamp-linked segment as the atomic unit of provenance. A segment may contain transcript, OCR, visual description, tags, and the reason a frame was captured. Retrieval scores these modalities separately and the interface makes the selected evidence visible instead of hiding it behind an answer.
 
-- transcript text;
-- OCR captured from the frame;
-- a visual frame description;
-- capture reason and semantic tags;
-- canonical source and timestamp.
+The key safety rule is simple: missing evidence is not permission to improvise. Weak retrieval returns `insufficient_evidence`. When evidence is strong, the application—not the language model—constructs citations from retrieved segment IDs.
 
-The PoC ranks these fields with different weights. The assistant then answers only when the strongest retrieved segment crosses an evidence threshold. Each answer carries source metadata back into the evidence inspector. This keeps the retrieval process visible and makes incorrect evidence easier to diagnose.
+## Implemented vertical slice
 
-## Production design for a growing video library
+The project includes real parsers for SRT, Markdown/text, and structured multimodal payloads; deterministic chunking and IDs; idempotent source replacement; hybrid retrieval; a Qdrant adapter; FastAPI endpoints; an optional Claude adapter; and an API-backed inspector. Provider contracts are tested with intercepted HTTP requests, and the default path runs without downloads, API keys, or external infrastructure.
 
-For hundreds and eventually thousands of video hours, I would separate canonical ingestion state from retrieval:
+## Production bridge
 
-1. PostgreSQL owns videos, files, checksums, jobs, segments, model versions, permissions, and retry state.
-2. Object storage owns original media, extracted audio, and selected frames.
-3. Resumable workers run transcript alignment, scene-change detection, periodic safety frames, audio-cue capture, burst selection, OCR, and visual description.
-4. Qdrant stores transcript, OCR, and visual-description vectors with video, timestamp, modality, version, and access payloads.
-5. Retrieval combines dense similarity, keyword evidence, payload filters, diversity rules, and reranking.
-6. Claude or Gemini receives a bounded context schema and must return citation IDs that exist in the retrieved set.
+In production, resumable media workers would populate the same ingestion contract after transcription, scene-change detection, periodic safety frames, audio-cue capture, OCR, and vision description. PostgreSQL would own job state, permissions, checksums, and model versions; object storage would own media and frames; Qdrant would own searchable vectors and evidence payloads.
 
-Qdrant makes sense at this scale because payload filtering, multiple vector representations, collection management, and independent vector scaling are useful. PostgreSQL should still remain the source of truth rather than forcing operational ingestion state into the vector store.
+The first benchmark should use 3–5 representative videos, not the full 622-hour library. That sample establishes capture recall, OCR quality, alignment accuracy, retrieval metrics, throughput, and cost before the bulk job is allowed to run.
 
-## Scaling safeguard
+## Honest boundary
 
-The complete 622-hour import should not be the first run. I would benchmark a representative 3–5-video set, measure transcription/OCR/vision cost and throughput, evaluate retrieval questions, and lock model and segmentation versions before starting the resumable bulk job.
-
-## Scope boundary
-
-This repository is a portfolio PoC, not evidence of a completed 622-hour production deployment. It demonstrates the data model, retrieval behavior, citation contract, failure posture, and user experience that would guide that implementation.
+This repository demonstrates the end-to-end application contract from normalized evidence through a cited answer. It is not presented as evidence that every upstream video-processing worker or the full corpus migration has already been completed.

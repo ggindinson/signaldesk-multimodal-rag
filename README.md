@@ -1,44 +1,93 @@
-# SignalDesk — Multimodal Video RAG Demo
+# SignalDesk — Multimodal Video RAG
 
-SignalDesk is a small, dependency-free portfolio proof of concept for inspectable multimodal retrieval. It demonstrates how transcript text, OCR, visual frame descriptions, timestamps, and documentation can be searched together and returned as grounded answers with citations.
+[![CI](https://github.com/ggindinson/signaldesk-multimodal-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/ggindinson/signaldesk-multimodal-rag/actions/workflows/ci.yml)
 
-![SignalDesk interface](assets/signaldesk-overview.png)
+A runnable vertical slice for timestamp-aware retrieval across transcripts, OCR, visual frame descriptions, and technical documents. SignalDesk ingests real source payloads, performs hybrid evidence retrieval, refuses unsupported questions, and returns citations that open the exact retrieved segment.
 
-## Run locally
+![SignalDesk evidence inspector](assets/signaldesk-overview.png)
 
-```powershell
-python -m http.server 8765
+## Why this repository exists
+
+Transcript-only RAG loses information that lives on screen: settings panels, chart state, code, labels, and diagrams. SignalDesk uses one provenance-preserving segment contract that joins transcript text, OCR, visual description, timestamp, capture reason, and tags. That contract can be populated by a production video pipeline without coupling retrieval to a specific vision provider.
+
+## What is real
+
+- FastAPI service with health, ingestion, source-listing, query, and OpenAPI endpoints.
+- SRT, Markdown/text, and structured multimodal JSON ingestion.
+- Stable content-derived segment IDs and idempotent source replacement.
+- Deterministic local embeddings plus field-aware hybrid retrieval.
+- A tested Qdrant REST adapter with collection setup, payload filtering, upsert, and search.
+- Evidence thresholds, explicit refusal, and application-controlled citations.
+- Optional Claude Messages API generation over bounded retrieved context.
+- API-backed responsive evidence inspector.
+- Python and Node test suites, Docker Compose, and GitHub Actions CI.
+
+## Quick start
+
+Requires Python 3.11+.
+
+```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -e ".[dev]"
+uvicorn app.api:app --reload
 ```
 
-Open `http://127.0.0.1:8765/` and select one of the example questions.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). No model key or vector database is required in the default mode.
 
-No package installation, API key, or build step is required. Automated tests use Node's built-in test runner:
+Run all tests:
 
-```powershell
+```bash
+python -m pytest -q
 node --test
 ```
 
-## Implemented in this PoC
+## Qdrant mode
 
-- weighted retrieval over transcript, OCR, visual descriptions, tags, and titles;
-- timestamped citations connected to inspectable source segments;
-- a representative ingestion trace containing scene-change, audio-cue, visual-event burst, and periodic-frame captures;
-- grounded deterministic answers for the included sample index;
-- refusal when the index does not contain sufficient evidence;
-- responsive and keyboard-accessible interface.
+```bash
+docker compose up --build
+```
 
-## Deliberately simulated
+The Compose stack waits for Qdrant health, creates a 384-dimensional cosine collection when absent, and starts SignalDesk at [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-The sample content is already indexed. This browser PoC does not decode arbitrary videos, call a vision model, create embeddings, or connect to Qdrant/Claude/Gemini. Those services belong in the production implementation and require credentials, compute, storage, and a representative evaluation dataset.
+## Optional Claude generation
 
-## Production mapping
+The safe local default is extractive generation. To exercise the real Claude adapter, configure:
 
-| PoC element | Production component |
-|---|---|
-| Sample segment objects | PostgreSQL canonical ingestion records |
-| Weighted local retrieval | Qdrant dense/sparse retrieval plus reranking |
-| Prepared OCR/frame descriptions | Resumable video workers, OCR, and a vision-capable model |
-| Deterministic answer text | Claude/Gemini grounded generation with a citation schema |
-| In-browser inspection | Authenticated two-user application with shared collection permissions |
+```bash
+SIGNALDESK_GENERATOR=claude
+ANTHROPIC_API_KEY=your-key
+ANTHROPIC_MODEL=claude-sonnet-4-5-20250929
+```
 
-For the architectural rationale and scale path, see [CASE_STUDY.md](CASE_STUDY.md).
+Retrieval and citation selection remain application-controlled. Claude receives only the bounded retrieved segments and cannot introduce citation IDs.
+
+## Source formats
+
+- `text` / `markdown` — deterministic word-bounded document chunks.
+- `srt` / `vtt` — subtitle cues with normalized timestamps.
+- `multimodal_json` — transcript, OCR, visual description, timestamp, tags, and capture reason.
+
+See [API examples](docs/api.md) and the [architecture rationale](docs/architecture.md).
+
+## What is not implemented
+
+This repository does not pretend to be a completed 622-hour video deployment. It does not decode arbitrary videos, run Whisper, perform scene detection, OCR frames, or call a vision model. Those belong in resumable workers that produce the implemented multimodal ingestion contract. Authentication and two-user shared-collection permissions are also production milestones, not fabricated portfolio features.
+
+The included dataset is synthetic. The local embedder favors reproducibility and inspectability over semantic benchmark quality. A production deployment should benchmark an embedding/reranking stack on representative questions before processing the entire corpus.
+
+## Repository map
+
+```text
+app/                 Domain, ingestion, retrieval, generation, vector stores, API
+examples/            Synthetic SRT, Markdown, and multimodal source payloads
+src/ + index.html    API-backed evidence inspector
+tests_python/        Unit, integration, provider-contract, and repository tests
+tests/               Browser-client contract tests
+docs/                Architecture and API documentation
+```
+
+## License
+
+MIT

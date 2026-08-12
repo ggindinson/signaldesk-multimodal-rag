@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+__pycache__
+.pytest_cache
+tests
+tests_python
+docs/plans
+design-system
+qdrant_storage
+*.zip

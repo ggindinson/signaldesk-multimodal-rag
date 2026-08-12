@@ -7,6 +7,51 @@ from app.ingestion import parse_text
 from app.vectorstores import QdrantVectorStore
 
 
+def test_qdrant_collection_configuration_matches_embedding_dimensions() -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        if request.method == "GET":
+            return httpx.Response(200, json={"status": "ok", "result": {"exists": False}})
+        return httpx.Response(200, json={"status": "ok", "result": True})
+
+    store = QdrantVectorStore(
+        base_url="http://qdrant:6333",
+        collection="signaldesk",
+        embedder=SparseHashEmbedder(dimensions=48),
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+
+    store.ensure_collection()
+
+    assert [request.method for request in requests] == ["GET", "PUT"]
+    assert requests[0].url.path == "/collections/signaldesk/exists"
+    assert requests[1].url.path == "/collections/signaldesk"
+    assert json.loads(requests[1].content) == {
+        "vectors": {"size": 48, "distance": "Cosine"}
+    }
+
+
+def test_qdrant_does_not_recreate_an_existing_collection() -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, json={"status": "ok", "result": {"exists": True}})
+
+    store = QdrantVectorStore(
+        base_url="http://qdrant:6333",
+        collection="signaldesk",
+        embedder=SparseHashEmbedder(dimensions=48),
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+
+    store.ensure_collection()
+
+    assert [request.method for request in requests] == ["GET"]
+
+
 def test_qdrant_replaces_source_with_filter_then_upserts_vector_payloads() -> None:
     requests: list[httpx.Request] = []
 

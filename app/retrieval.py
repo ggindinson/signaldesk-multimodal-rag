@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from app.domain import Answer, Citation, SearchHit, Segment
 from app.embeddings import SparseHashEmbedder, tokenize
+from app.generation import AnswerGenerator, ExtractiveGenerator
 from app.vectorstores import VectorStore
 
 
@@ -27,10 +28,12 @@ class RetrievalService:
         *,
         store: VectorStore,
         embedder: SparseHashEmbedder,
+        generator: AnswerGenerator | None = None,
         evidence_threshold: float = 0.24,
     ) -> None:
         self._store = store
         self._embedder = embedder
+        self._generator = generator or ExtractiveGenerator()
         self._evidence_threshold = evidence_threshold
 
     def search(
@@ -86,8 +89,6 @@ class RetrievalService:
                 hits=hits,
             )
 
-        strongest = hits[0].segment
-        text = strongest.transcript or strongest.visual or strongest.ocr
         cited_hits = tuple(hit for hit in hits[:2] if hit.score >= self._evidence_threshold)
         citations = tuple(
             Citation(
@@ -101,7 +102,7 @@ class RetrievalService:
         )
         return Answer(
             status="grounded",
-            text=text,
+            text=self._generator.generate(question, cited_hits),
             citations=citations,
             hits=hits,
         )

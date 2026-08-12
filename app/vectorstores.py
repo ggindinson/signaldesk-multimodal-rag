@@ -105,7 +105,7 @@ class QdrantVectorStore:
         self._collection = collection
         self._embedder = embedder
 
-    def _request(self, method: str, path: str, *, json: dict) -> dict:
+    def _request(self, method: str, path: str, *, json: dict | None = None) -> dict:
         try:
             response = self._client.request(method, f"{self._base_url}{path}", json=json)
             response.raise_for_status()
@@ -113,6 +113,24 @@ class QdrantVectorStore:
         except (httpx.HTTPError, ValueError) as exc:
             raise VectorStoreUnavailable(f"Qdrant request failed: {method} {path}") from exc
         return payload
+
+    def ensure_collection(self) -> None:
+        exists = self._request(
+            "GET",
+            f"/collections/{self._collection}/exists",
+        )
+        if exists.get("result", {}).get("exists"):
+            return
+        self._request(
+            "PUT",
+            f"/collections/{self._collection}",
+            json={
+                "vectors": {
+                    "size": self._embedder.dimensions,
+                    "distance": "Cosine",
+                }
+            },
+        )
 
     def replace_source(self, source: ParsedSource) -> None:
         base_path = f"/collections/{self._collection}/points"

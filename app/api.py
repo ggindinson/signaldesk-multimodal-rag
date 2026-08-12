@@ -73,7 +73,7 @@ def create_app(*, seed: bool = True) -> FastAPI:
             "status": "ready",
             "vector_store": runtime.vector_store_name,
             "sources": len(runtime.sources),
-            "segments": runtime.store.segment_count,
+            "segments": runtime.segment_count,
         }
 
     @app.get("/api/sources", response_model=list[SourceSummary])
