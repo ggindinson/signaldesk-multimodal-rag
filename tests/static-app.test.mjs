@@ -6,7 +6,8 @@ test("static app exposes the multimodal RAG workflow", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 
   assert.match(html, /SignalDesk/i);
-  assert.match(html, /Portfolio PoC/i);
+  assert.match(html, /Engineering Demo/i);
+  assert.doesNotMatch(html, /Portfolio PoC/i);
   assert.match(html, /Shared knowledge base/i);
   assert.match(html, /Multimodal ingestion/i);
   assert.match(html, /Ask the knowledge base/i);
