@@ -1,0 +1,11 @@
+1
+00:00:08,420 --> 00:00:12,000
+Wait for the confirmation candle to close above both averages.
+
+2
+00:00:12,160 --> 00:00:16,000
+The example uses a fast EMA of nine and a slow EMA of twenty-one.
+
+3
+00:00:18,050 --> 00:00:22,000
+Place the protective stop beneath the most recent swing low.

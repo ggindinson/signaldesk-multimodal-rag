@@ -1,0 +1,20 @@
+{
+  "segments": [
+    {
+      "timestamp": "08:42",
+      "transcript": "Wait for the confirmation candle to close above both averages, then reject the signal when volume is below its twenty-bar median.",
+      "ocr": "Confirm on candle close · Volume > 20-bar median",
+      "visual": "A green confirmation candle closes above a fast blue EMA and a slow amber EMA; a low-volume signal is crossed out.",
+      "tags": ["confirmation", "volume filter", "false signal"],
+      "capture_reason": "audio cue: notice this close"
+    },
+    {
+      "timestamp": "12:16",
+      "transcript": "The fast exponential moving average is nine and the slow exponential moving average is twenty-one.",
+      "ocr": "Fast EMA 9 · Slow EMA 21 · Confirmation bars 1",
+      "visual": "The Pine settings panel shows numeric inputs beside the price chart.",
+      "tags": ["settings", "EMA", "Pine Script"],
+      "capture_reason": "visual event burst"
+    }
+  ]
+}
