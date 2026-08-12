@@ -20,3 +20,12 @@ test("app ships responsive and reduced-motion styles", async () => {
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /:focus-visible/);
 });
+
+test("browser client uses the backend instead of a prepared local answer index", async () => {
+  const app = await readFile(new URL("../src/app.mjs", import.meta.url), "utf8");
+
+  assert.match(app, /fetch\("\/api\/sources"/);
+  assert.match(app, /fetch\("\/api\/query"/);
+  assert.doesNotMatch(app, /from "\.\/retrieval\.mjs"/);
+  assert.doesNotMatch(app, /from "\.\/sample-data\.mjs"/);
+});

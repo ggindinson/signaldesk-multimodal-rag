@@ -34,8 +34,8 @@
           </p>
         </div>
         <div class="index-summary" aria-label="Knowledge base summary">
-          <div><strong>2</strong><span>sources</span></div>
-          <div><strong>5</strong><span>segments</span></div>
+          <div><strong id="source-total">—</strong><span>sources</span></div>
+          <div><strong id="segment-total">—</strong><span>segments</span></div>
           <div><strong>4</strong><span>modalities</span></div>
         </div>
       </section>
@@ -52,26 +52,11 @@
             </button>
           </div>
 
-          <div class="source-card active">
-            <div class="source-icon video-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="m10 8 6 4-6 4z"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg>
+          <div id="source-list" aria-live="polite">
+            <div class="source-card active">
+              <div class="source-icon video-icon" aria-hidden="true"></div>
+              <div><strong>Loading index…</strong><span>Connecting to API</span></div>
             </div>
-            <div>
-              <strong>EMA Crossover</strong>
-              <span>Video · 24:18</span>
-            </div>
-            <span class="source-count">4</span>
-          </div>
-
-          <div class="source-card">
-            <div class="source-icon docs-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5M10 16h5"/></svg>
-            </div>
-            <div>
-              <strong>Pine Script docs</strong>
-              <span>Document · indexed</span>
-            </div>
-            <span class="source-count">1</span>
           </div>
 
           <div class="pipeline-card">
@@ -125,7 +110,7 @@
               <p class="kicker">Retrieved context</p>
               <h2 id="evidence-heading">Evidence inspector</h2>
             </div>
-            <span class="confidence">0.94</span>
+            <span class="confidence" id="confidence-score">—</span>
           </div>
 
           <div class="frame-preview" aria-label="Illustrated trading chart frame">
